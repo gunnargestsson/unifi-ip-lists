@@ -1,0 +1,4 @@
+# Hand-maintained IPv4 entries merged into webhooks.txt on every build.
+# One IP or CIDR per line; anything after # is ignored.
+192.168.16.0/24     # local LAN
+217.28.190.130

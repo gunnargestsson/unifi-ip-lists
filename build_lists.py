@@ -3,6 +3,7 @@
 
 Outputs (repo root):
   webhooks.txt          GitHub hooks + Azure DevOps + Dynamics 365 Business Central
+                        + hand-maintained entries from extra-ipv4.txt
   github-hooks.txt      GitHub webhook senders (api.github.com/meta "hooks")
   azure-devops.txt      Azure service tag "AzureDevOps"
   business-central.txt  Azure service tag "Dynamics365BusinessCentral"
@@ -38,6 +39,18 @@ def ipv4_only(prefixes) -> list[str]:
     return [str(n) for n in sorted(v4)]
 
 
+def read_extra(path: Path) -> list[str]:
+    """Hand-maintained entries: one IP/CIDR per line, '#' starts a comment."""
+    if not path.exists():
+        return []
+    entries = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        entry = line.split("#", 1)[0].strip()
+        if entry:
+            entries.append(entry)
+    return entries
+
+
 def service_tag(tags: dict, name: str) -> list[str]:
     for value in tags["values"]:
         if value["name"] == name:
@@ -63,10 +76,12 @@ def main() -> int:
         if len(ranges) < MIN_COUNTS[name]:
             raise RuntimeError(f"{name}: only {len(ranges)} ranges, refusing to write")
 
-    combined = ipv4_only(r for ranges in lists.values() for r in ranges)
+    root = Path(__file__).resolve().parent
+    extra = ipv4_only(read_extra(root / "extra-ipv4.txt"))
+
+    combined = ipv4_only([r for ranges in lists.values() for r in ranges] + extra)
     lists["webhooks"] = combined
 
-    root = Path(__file__).resolve().parent
     for name, ranges in lists.items():
         (root / f"{name}.txt").write_text("\n".join(ranges) + "\n", encoding="utf-8", newline="\n")
 
