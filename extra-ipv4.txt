@@ -2,3 +2,5 @@
 # One IP or CIDR per line; anything after # is ignored.
 192.168.16.0/24     # local LAN
 217.28.190.130
+20.223.201.101      # Bifröst MCP server (staging)
+13.79.168.17        # Bifröst MCP server (prod)
